@@ -19,3 +19,20 @@ export async function fetchJson<T>(path: string): Promise<T> {
   }
   return (await response.json()) as T
 }
+
+export async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const response = await request(path, { method: 'POST', body: JSON.stringify(body) })
+  let payload: T | { message?: string } | undefined
+  try {
+    payload = (await response.json()) as T
+  } catch {
+    payload = undefined
+  }
+  if (!response.ok) {
+    const detail = payload && typeof payload === 'object' && 'message' in payload
+      ? String(payload.message)
+      : `接口返回 ${response.status}，数据未更新`
+    throw new Error(detail)
+  }
+  return payload as T
+}

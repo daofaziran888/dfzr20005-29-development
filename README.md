@@ -69,6 +69,22 @@ npm run dev
 | 客诉反馈 | `customer_fb` | 客诉记录 | 客诉内容、涉及批次、处理进展 |
 | 设备维护 | `equip_maint` | 维护记录 | 设备名称、保养项目、保养周期 |
 
+## 承运取证（迟到投诉批量核对物流）
+
+客诉反馈与发运交付之间通过 `backend/app/services/carrier_evidence.py` 串联，
+前端入口是侧栏「承运取证」以及客诉/发运交付页顶部按钮（`/evidence`）。
+
+- 客服在 `/api/evidence/complaints` 多选**同一车次**的迟到投诉，一次提交
+  `/api/evidence/requests` 建立「行程异议回执」；跨车次混选直接拒绝。
+- 承运人通过 `/api/evidence/requests/{id}/carrier` 只读取该趟发运的单据，
+  混入的历史单据会在视图里被过滤。
+- 发运交付在 `/api/evidence/requests/{id}/results` 核对承运授权与车次后逐单回传；
+  未签收的记录进入「待补证」，`/api/evidence/progress` 返回下一步动作。
+- 同一客诉重复提交不会新建有效异议，`create_trip_receipt` 直接返回已受理单号。
+- 缺件、改车号投诉走 `/api/evidence/requests/supplement` 单独补证；
+  承运人判定「不属本车次」后可带 `new_trip` + `reroute` 改派。
+- `/api/evidence/records` 回查每件已受理的承运记录与客服可执行动作。
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。

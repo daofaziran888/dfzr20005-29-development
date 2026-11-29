@@ -6,6 +6,14 @@
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
       <div class="page-actions">
+        <RouterLink
+          v-if="evidenceEntry"
+          class="btn"
+          data-testid="open-evidence"
+          to="/evidence"
+        >
+          {{ evidenceEntry }}
+        </RouterLink>
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
@@ -107,6 +115,12 @@ import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+// 客诉/发运交付需要有独立的取证入口，而不是藏在列表行里。
+const EVIDENCE_ENTRIES: Record<string, string> = {
+  customer_fb: '批量发起承运取证',
+  shipment_honey: '承运取证核对',
+}
+const evidenceEntry = EVIDENCE_ENTRIES[props.moduleKey] ?? ''
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
